@@ -106,6 +106,14 @@ class User extends Authenticatable
         return $this->hasMany(TreeOrder::class);
     }
 
+    /**
+     * @return HasMany<RaffleTicket, $this>
+     */
+    public function raffleTickets(): HasMany
+    {
+        return $this->hasMany(RaffleTicket::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === Role::Admin;

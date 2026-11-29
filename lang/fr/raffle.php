@@ -18,6 +18,16 @@ return [
         'pdf' => 'Télécharger la liste en PDF',
     ],
 
+    'tickets' => [
+        'title' => 'Mes tickets',
+        'errors' => [
+            'invalid' => 'Saisissez un numéro (42) ou une plage (101-110).',
+            'order' => 'Le premier numéro de la plage doit être le plus petit.',
+            'too_many' => 'Une plage compte au plus :max tickets.',
+            'already' => 'Ces tickets sont déjà dans votre liste.',
+        ],
+    ],
+
     'collected' => [
         'badge' => 'Récupéré',
         'mark' => 'Marquer récupéré',
