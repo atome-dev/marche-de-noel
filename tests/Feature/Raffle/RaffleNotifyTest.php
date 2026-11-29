@@ -53,6 +53,33 @@ test('winners and other participants each receive one result mail', function () 
     expect(RaffleTicket::whereNull('notified_at')->count())->toBe(0);
 });
 
+test('collected prizes are left out of the result mail', function () {
+    Mail::fake();
+    RafflePrize::factory()->create(['label' => 'Panier garni', 'number' => 1, 'winning_ticket' => '106', 'collected_at' => now()]);
+    $winner = RaffleTicket::factory()->range(100, 110)->create()->user;
+    finishDraw();
+
+    $this->artisan('marche:raffle-notify')->assertSuccessful();
+
+    Mail::assertSent(RaffleResult::class, function (RaffleResult $mail) use ($winner): bool {
+        $html = $mail->render();
+
+        return $mail->hasTo($winner->email) && str_contains($html, 'Vélo') && ! str_contains($html, 'Panier garni');
+    });
+});
+
+test('a winner whose prizes are all collected receives no mail', function () {
+    Mail::fake();
+    RafflePrize::query()->update(['collected_at' => now()]);
+    $ticket = RaffleTicket::factory()->range(105, 105)->create();
+    finishDraw();
+
+    $this->artisan('marche:raffle-notify')->assertSuccessful();
+
+    Mail::assertNothingSent();
+    expect($ticket->fresh()->notified_at)->not->toBeNull();
+});
+
 test('a person with several declarations receives a single mail', function () {
     Mail::fake();
     $user = User::factory()->create();

@@ -89,6 +89,7 @@ Les personnes qui ont acheté des tickets de tombola les déclarent sur `/tombol
 - Un seul Mailable `RaffleResult` à deux variantes : gagnant (lots, tickets, informations de retrait) ou remerciement. *(Choix du constructeur : un seul gabarit.)*
 - Informations de retrait (lieu, dates, texte) dans **`config/raffle.php`**, versionné, à mettre à jour chaque année comme `config/trees.php`.
 - Le courriel contient un lien vers `/tombola`.
+- Les lots déjà récupérés (`collected_at`) ne figurent pas dans le courriel (décision de l'utilisateur). Une personne dont tous les lots gagnés sont déjà récupérés ne reçoit aucun courriel et est marquée « prévenue ». *(Choix du constructeur : le message de remerciement « aucun ticket gagnant » serait faux.)*
 
 ### Page « Données personnelles »
 

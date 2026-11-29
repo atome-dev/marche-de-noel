@@ -10,7 +10,8 @@ use Throwable;
 /**
  * Sends the result of the draw to the volunteers who declared tickets, a few
  * at a time. Each person is marked as told once their mail is sent, so a
- * cut-off run neither repeats nor forgets anyone.
+ * cut-off run neither repeats nor forgets anyone. Collected prizes are left
+ * out; a winner whose prizes are all collected gets no mail.
  */
 class ResultNotifier
 {
@@ -35,8 +36,14 @@ class ResultNotifier
             ->get();
 
         foreach ($users as $user) {
+            $wins = $matcher->winsFor($user);
+            // Prizes already collected are left out: their winners know.
+            $pendingWins = $wins->reject(fn (array $win): bool => $win['prize']->isCollected())->values();
+
             try {
-                Mail::to($user)->send(new RaffleResult($user, $matcher->winsFor($user)));
+                if ($wins->isEmpty() || $pendingWins->isNotEmpty()) {
+                    Mail::to($user)->send(new RaffleResult($user, $pendingWins));
+                }
             } catch (Throwable $exception) {
                 report($exception);
 
