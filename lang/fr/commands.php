@@ -54,6 +54,10 @@ return [
         'done' => 'Instantané :name restauré (:count lignes).',
     ],
 
+    'raffle_notify' => [
+        'done' => ':notified participant(s) prévenu(s), :remaining restant(s).',
+    ],
+
     'purge' => [
         'warning' => 'ATTENTION : tous les comptes et toutes les données de l’édition vont être définitivement effacés (seules les classes, la liste des stands et les recettes sont conservées).',
         'word' => 'PURGER',

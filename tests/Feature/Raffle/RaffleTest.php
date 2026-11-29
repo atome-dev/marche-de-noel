@@ -2,9 +2,12 @@
 
 use App\Enums\StandType;
 use App\Livewire\Raffle\Index;
+use App\Models\RaffleDraw;
 use App\Models\RafflePrize;
+use App\Models\RaffleTicket;
 use App\Models\Stand;
 use App\Models\User;
+use App\Raffle\Draw;
 use App\Raffle\PrizeList;
 use App\Raffle\WinningTickets;
 use Livewire\Livewire;
@@ -99,7 +102,9 @@ test('a prize needs a label', function () {
 
     Livewire::test(Index::class)->set('label', '')->call('add')->assertHasErrors('label');
 
-    expect(RafflePrize::count())->toBe(0);
+    expect(RafflePrize::count())->toBe(0)
+        ->and(RaffleTicket::count())->toBe(0)
+        ->and(RaffleDraw::count())->toBe(0);
 });
 
 test('moving a prize renumbers the draft list', function () {
@@ -285,12 +290,16 @@ test('a prize can be renamed at any time', function () {
         ->and($prize->number)->toBe(1);
 });
 
-test('the purge deletes the prizes', function () {
-    RafflePrize::factory()->count(2)->create();
+test('the purge deletes the prizes, the declared tickets and the draw', function () {
+    RafflePrize::factory()->count(2)->create(['winning_ticket' => '12']);
+    RaffleTicket::factory()->count(2)->create();
+    app(Draw::class)->finish(User::factory()->create());
 
     $this->artisan('marche:purge')
         ->expectsQuestion(__('commands.purge.confirm', ['word' => __('commands.purge.word')]), __('commands.purge.word'))
         ->assertSuccessful();
 
-    expect(RafflePrize::count())->toBe(0);
+    expect(RafflePrize::count())->toBe(0)
+        ->and(RaffleTicket::count())->toBe(0)
+        ->and(RaffleDraw::count())->toBe(0);
 });

@@ -18,6 +18,52 @@ return [
         'pdf' => 'Télécharger la liste en PDF',
     ],
 
+    'tickets' => [
+        'title' => 'Mes tickets',
+        'help' => 'Enregistrez vos numéros de tickets : vous recevrez le résultat du tirage par courriel.',
+        'label' => 'Numéro ou plage de tickets',
+        'placeholder' => '42 ou 101-110',
+        'add' => 'Enregistrer',
+        'range' => ':first → :last',
+        'count' => '{1} :count ticket|[2,*] :count tickets',
+        'remove' => 'Retirer',
+        'empty' => 'Aucun ticket enregistré pour le moment.',
+        'help_after_draw' => 'Le tirage a eu lieu : enregistrez vos numéros pour savoir aussitôt si vous avez gagné.',
+        'no_win' => 'Aucun de vos tickets n’a gagné cette fois-ci. Merci pour votre participation !',
+        'errors' => [
+            'invalid' => 'Saisissez un numéro (42) ou une plage (101-110).',
+            'order' => 'Le premier numéro de la plage doit être le plus petit.',
+            'too_many' => 'Une plage compte au plus :max tickets.',
+            'already' => 'Ces tickets sont déjà dans votre liste.',
+        ],
+    ],
+
+    'won' => [
+        'title' => 'Vous avez gagné !',
+        'line' => 'Ticket :ticket : :label (lot n° :number)',
+    ],
+
+    'mail' => [
+        'subject_winner' => ':name : vous avez gagné à la tombola !',
+        'subject_thanks' => ':name : résultat de la tombola',
+        'greeting' => 'Bonjour :first_name,',
+        'winner_intro' => 'Le tirage de la tombola a eu lieu et vous avez gagné :',
+        'collection_title' => 'Retrait des lots',
+        'thanks_intro' => 'Le tirage de la tombola a eu lieu. Aucun de vos tickets n’a gagné cette fois-ci, mais un grand merci pour votre participation : elle soutient les projets de l’école.',
+        'action' => 'Voir les résultats',
+    ],
+
+    'draw' => [
+        'finish' => 'Tirage terminé, prévenir les participants',
+        'confirm' => '{1} Déclarer le tirage terminé ? :count participant recevra le résultat par courriel. Les corrections faites ensuite ne seront pas renvoyées.|[2,*] Déclarer le tirage terminé ? :count participants recevront le résultat par courriel. Les corrections faites ensuite ne seront pas renvoyées.',
+        'progress' => ':notified / :total participants prévenus',
+        'waiting' => 'Le bouton « Tirage terminé » apparaîtra dès qu’un participant aura enregistré ses tickets.',
+        'invalid_tickets' => 'Corrigez ces tickets gagnants, qui ne sont pas de simples numéros, avant de déclarer le tirage terminé : :tickets',
+        'toasts' => [
+            'finished' => 'Tirage terminé : les participants vont recevoir le résultat par courriel.',
+        ],
+    ],
+
     'collected' => [
         'badge' => 'Récupéré',
         'mark' => 'Marquer récupéré',

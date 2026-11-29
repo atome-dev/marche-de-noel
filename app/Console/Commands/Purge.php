@@ -30,6 +30,8 @@ class Purge extends Command
         'tree_orders',
         'documents',
         'scores',
+        'raffle_tickets',
+        'raffle_draws',
         'raffle_prizes',
         'ingredient_orders',
         'commitments',
