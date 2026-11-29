@@ -2,7 +2,7 @@
 <div class="space-y-3 rounded-2xl border border-brand-line bg-white p-4">
     <div>
         <flux:heading size="lg" level="2">{{ __('raffle.tickets.title') }}</flux:heading>
-        <flux:text class="mt-1">{{ __('raffle.tickets.help') }}</flux:text>
+        <flux:text class="mt-1">{{ $this->isDrawFinished ? __('raffle.tickets.help_after_draw') : __('raffle.tickets.help') }}</flux:text>
     </div>
 
     <form wire:submit="addTicket" class="flex items-start gap-2">
@@ -13,6 +13,10 @@
         </div>
         <flux:button type="submit" variant="primary" icon="plus">{{ __('raffle.tickets.add') }}</flux:button>
     </form>
+
+    @if ($this->isDrawFinished && $this->myTickets->isNotEmpty() && $this->myWins->isEmpty())
+        <flux:callout icon="heart" color="zinc" :text="__('raffle.tickets.no_win')" />
+    @endif
 
     @if ($this->myTickets->isEmpty())
         <p class="text-sm text-zinc-500">{{ __('raffle.tickets.empty') }}</p>

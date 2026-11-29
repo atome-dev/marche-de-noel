@@ -18,6 +18,17 @@
                 @endif
             </div>
 
+            @if ($this->isDrawFinished)
+                <flux:badge color="green" icon="envelope" class="shrink-0">
+                    {{ __('raffle.draw.progress', $this->drawProgress) }}
+                </flux:badge>
+            @elseif ($this->isValidated && $this->hasWinningTickets)
+                <flux:button variant="primary" icon="megaphone" wire:click="finishDraw" class="shrink-0"
+                    wire:confirm="{{ trans_choice('raffle.draw.confirm', $this->participantCount, ['count' => $this->participantCount]) }}">
+                    {{ __('raffle.draw.finish') }}
+                </flux:button>
+            @endif
+
             @if (! $this->isValidated && $this->prizes->isNotEmpty())
                 <flux:button variant="primary" icon="check" wire:click="validateList" wire:confirm="{{ __('raffle.draft.confirm') }}" class="shrink-0">
                     {{ __('raffle.draft.validate') }}
@@ -34,6 +45,10 @@
     @endif
 
     @auth
+        @if ($this->isDrawFinished && $this->myWins->isNotEmpty())
+            @include('livewire.raffle.partials.won')
+        @endif
+
         @include('livewire.raffle.partials.my-tickets')
     @endauth
 

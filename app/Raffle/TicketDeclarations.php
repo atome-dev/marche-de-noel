@@ -27,6 +27,11 @@ class TicketDeclarations
             throw ValidationException::withMessages(['ticket' => __('raffle.tickets.errors.already')]);
         }
 
-        return $user->raffleTickets()->create(['first' => $first, 'last' => $last]);
+        // After the draw the result shows at once on the page: no mail for this declaration.
+        return $user->raffleTickets()->create([
+            'first' => $first,
+            'last' => $last,
+            'notified_at' => app(Draw::class)->isFinished() ? now() : null,
+        ]);
     }
 }

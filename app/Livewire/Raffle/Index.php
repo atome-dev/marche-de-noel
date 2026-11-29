@@ -4,6 +4,7 @@ namespace App\Livewire\Raffle;
 
 use App\Models\RafflePrize;
 use App\Models\RaffleTicket;
+use App\Raffle\Draw;
 use App\Raffle\PrizeList;
 use App\Raffle\TicketDeclarations;
 use App\Raffle\TicketMatcher;
@@ -26,6 +27,8 @@ use Livewire\Component;
  * @property-read bool $isValidated
  * @property-read bool $canManage
  * @property-read Collection<int, RaffleTicket> $myTickets
+ * @property-read bool $isDrawFinished
+ * @property-read array{notified: int, total: int}|null $drawProgress
  * @property-read \Illuminate\Support\Collection<int, array{prize: RafflePrize, ticket: int}> $myWins
  */
 class Index extends Component
@@ -53,6 +56,24 @@ class Index extends Component
 
         $this->reset('ticketInput');
         unset($this->myTickets, $this->myWins);
+
+        if ($this->isDrawFinished && $this->myWins->isNotEmpty()) {
+            Flux::toast(variant: 'success', text: __('raffle.won.title'));
+        }
+    }
+
+    /**
+     * The raffle managers declare the draw finished: the result mails go out.
+     */
+    public function finishDraw(Draw $draw): void
+    {
+        $this->authorize('manage-raffle');
+
+        if ($draw->finish(auth()->user())) {
+            Flux::toast(variant: 'success', text: __('raffle.draw.toasts.finished'));
+        }
+
+        unset($this->isDrawFinished, $this->drawProgress);
     }
 
     public function removeTicket(int $ticketId): void
@@ -224,6 +245,30 @@ class Index extends Component
     public function myWins(): \Illuminate\Support\Collection
     {
         return auth()->check() ? app(TicketMatcher::class)->winsFor(auth()->user()) : collect();
+    }
+
+    #[Computed]
+    public function isDrawFinished(): bool
+    {
+        return app(Draw::class)->isFinished();
+    }
+
+    /**
+     * @return array{notified: int, total: int}|null
+     */
+    #[Computed]
+    public function drawProgress(): ?array
+    {
+        return $this->isDrawFinished ? app(Draw::class)->progress() : null;
+    }
+
+    /**
+     * People who declared tickets, announced before the draw is finished.
+     */
+    #[Computed]
+    public function participantCount(): int
+    {
+        return RaffleTicket::query()->distinct()->count('user_id');
     }
 
     #[Computed]

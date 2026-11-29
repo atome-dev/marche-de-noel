@@ -1,0 +1,19 @@
+{{-- After the draw: the prizes won by the connected volunteer. --}}
+<div class="space-y-3 rounded-2xl border-2 border-green-600 bg-green-50 p-4">
+    <flux:heading size="xl" level="2" class="flex items-center gap-2 text-green-800">
+        <flux:icon name="trophy" />
+        {{ __('raffle.won.title') }}
+    </flux:heading>
+
+    <ul class="space-y-2">
+        @foreach ($this->myWins as $win)
+            <li class="flex flex-wrap items-center gap-2" wire:key="won-{{ $win['prize']->id }}">
+                <flux:icon name="gift" variant="mini" class="text-green-700" />
+                <span class="font-semibold">{{ __('raffle.won.line', ['ticket' => $win['ticket'], 'label' => $win['prize']->label, 'number' => $win['prize']->displayNumber()]) }}</span>
+                @if ($win['prize']->isCollected())
+                    <flux:badge size="sm" color="zinc" icon="check">{{ __('raffle.collected.badge') }}</flux:badge>
+                @endif
+            </li>
+        @endforeach
+    </ul>
+</div>
