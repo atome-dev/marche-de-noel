@@ -13,15 +13,19 @@ use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 /**
- * Raffle prizes: everyone reads the list, the raffle managers edit it.
+ * Raffle prizes: public results page, the raffle managers edit the list.
  *
  * @property-read Collection<int, RafflePrize> $prizes
+ * @property-read Collection<int, RafflePrize> $winningPrizes
+ * @property-read bool $hasWinningTickets
  * @property-read bool $isValidated
  * @property-read bool $canManage
  */
 class Index extends Component
 {
     public string $label = '';
+
+    public string $ticketSearch = '';
 
     public function add(PrizeList $list): void
     {
@@ -133,6 +137,31 @@ class Index extends Component
         return RafflePrize::query()->ordered()->get();
     }
 
+    /**
+     * Drawn prizes sorted by winning ticket, filtered by the ticket search.
+     * Leading zeros are ignored: « 421 » finds ticket « 0421 ».
+     *
+     * @return Collection<int, RafflePrize>
+     */
+    #[Computed]
+    public function winningPrizes(): Collection
+    {
+        $search = self::normalizeTicket($this->ticketSearch);
+
+        return $this->prizes
+            ->filter(fn (RafflePrize $prize): bool => filled($prize->winning_ticket))
+            ->filter(fn (RafflePrize $prize): bool => $search === ''
+                || str_contains(self::normalizeTicket($prize->winning_ticket), $search))
+            ->sort(fn (RafflePrize $a, RafflePrize $b): int => self::compareTickets($a->winning_ticket, $b->winning_ticket))
+            ->values();
+    }
+
+    #[Computed]
+    public function hasWinningTickets(): bool
+    {
+        return $this->prizes->contains(fn (RafflePrize $prize): bool => filled($prize->winning_ticket));
+    }
+
     #[Computed]
     public function isValidated(): bool
     {
@@ -148,11 +177,32 @@ class Index extends Component
     public function render(): View
     {
         return view('livewire.raffle.index')
+            ->layout(auth()->check() ? 'layouts::app' : 'layouts::public')
             ->title(__('raffle.title'));
     }
 
     private function refreshList(): void
     {
-        unset($this->prizes, $this->isValidated);
+        unset($this->prizes, $this->isValidated, $this->winningPrizes, $this->hasWinningTickets);
+    }
+
+    private static function normalizeTicket(string $ticket): string
+    {
+        $ticket = mb_strtolower(trim($ticket));
+        $withoutZeros = ltrim($ticket, '0');
+
+        return $withoutZeros === '' && $ticket !== '' ? '0' : $withoutZeros;
+    }
+
+    /**
+     * Numeric tickets in numeric order, then any other ticket in natural order.
+     */
+    private static function compareTickets(string $a, string $b): int
+    {
+        if (ctype_digit($a) && ctype_digit($b)) {
+            return [(int) $a, $a] <=> [(int) $b, $b];
+        }
+
+        return strnatcasecmp($a, $b);
     }
 }

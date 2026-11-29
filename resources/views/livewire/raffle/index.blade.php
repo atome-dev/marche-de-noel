@@ -31,6 +31,29 @@
         </form>
     @endif
 
+    @if ($this->hasWinningTickets)
+        <div class="space-y-3">
+            <flux:heading size="lg" level="2">{{ __('raffle.winners.title') }}</flux:heading>
+
+            <flux:input wire:model.live.debounce.300ms="ticketSearch" icon="magnifying-glass" inputmode="numeric" clearable
+                :label="__('raffle.winners.search')" :placeholder="__('raffle.ticket_placeholder')" />
+
+            <div class="divide-y divide-brand-line overflow-hidden rounded-2xl border border-brand-line bg-white">
+                @forelse ($this->winningPrizes as $prize)
+                    <div class="flex items-center gap-3 p-3" wire:key="winner-{{ $prize->id }}">
+                        <flux:badge color="green" icon="ticket" class="shrink-0">{{ __('raffle.ticket', ['ticket' => $prize->winning_ticket]) }}</flux:badge>
+                        <span class="min-w-0 flex-1">{{ $prize->label }}</span>
+                        <span class="shrink-0 text-sm text-zinc-500">{{ __('raffle.number', ['number' => $prize->displayNumber()]) }}</span>
+                    </div>
+                @empty
+                    <div class="p-6 text-center text-sm text-zinc-500">{{ __('raffle.winners.not_found', ['ticket' => trim($ticketSearch)]) }}</div>
+                @endforelse
+            </div>
+        </div>
+
+        <flux:heading size="lg" level="2">{{ __('raffle.prizes_title') }}</flux:heading>
+    @endif
+
     <div class="divide-y divide-brand-line overflow-hidden rounded-2xl border border-brand-line bg-white"
         @if ($this->canManage && ! $this->isValidated) wire:sort="reorder" @endif>
         @forelse ($this->prizes as $prize)

@@ -24,8 +24,26 @@ function prizeNumbers(): array
         ->all();
 }
 
-test('guests cannot see the raffle', function () {
-    $this->get(route('raffle.index'))->assertRedirect(route('login'));
+test('guests see the prizes and winning tickets without logging in', function () {
+    RafflePrize::factory()->create(['label' => 'Panier garni', 'number' => 1, 'winning_ticket' => '0421']);
+
+    $this->get(route('raffle.index'))
+        ->assertOk()
+        ->assertSee('Panier garni')
+        ->assertSee('Ticket 0421')
+        ->assertSee(__('auth_pages.login.submit'))
+        ->assertDontSee(__('raffle.form.add'));
+});
+
+test('guests cannot edit the prizes', function () {
+    $prize = RafflePrize::factory()->create(['label' => 'Panier garni', 'number' => 1]);
+
+    Livewire::test(Index::class)->set('label', 'Vélo')->call('add')->assertForbidden();
+    Livewire::test(Index::class)->call('rename', $prize->id, 'Vélo')->assertForbidden();
+    Livewire::test(Index::class)->call('saveTicket', $prize->id, '12')->assertForbidden();
+
+    expect(RafflePrize::count())->toBe(1)
+        ->and($prize->refresh()->label)->toBe('Panier garni');
 });
 
 test('every volunteer sees the prizes and winning tickets but cannot edit them', function () {
@@ -150,6 +168,42 @@ test('winning tickets are entered once the list is validated', function () {
 
     Livewire::test(Index::class)->call('saveTicket', $prize->id, '');
     expect($prize->refresh()->winning_ticket)->toBeNull();
+});
+
+test('winning tickets are listed by ticket number', function () {
+    RafflePrize::factory()->create(['label' => 'Vélo', 'number' => 1, 'winning_ticket' => '120']);
+    RafflePrize::factory()->create(['label' => 'Livre', 'number' => 2, 'winning_ticket' => '0042']);
+    RafflePrize::factory()->create(['label' => 'Bougie', 'number' => 3, 'winning_ticket' => '9']);
+    RafflePrize::factory()->create(['label' => 'Pas tiré', 'number' => 4]);
+
+    $this->actingAs(User::factory()->create());
+
+    $component = Livewire::test(Index::class)->assertSeeInOrder([__('raffle.winners.title'), 'Ticket 9', 'Ticket 0042', 'Ticket 120']);
+
+    expect($component->instance()->winningPrizes->pluck('label')->all())->toBe(['Bougie', 'Livre', 'Vélo']);
+});
+
+test('a winning ticket can be searched by number, ignoring leading zeros', function () {
+    RafflePrize::factory()->create(['label' => 'Vélo', 'number' => 1, 'winning_ticket' => '120']);
+    RafflePrize::factory()->create(['label' => 'Livre', 'number' => 2, 'winning_ticket' => '0042']);
+
+    $this->actingAs(User::factory()->create());
+
+    $component = Livewire::test(Index::class)->set('ticketSearch', ' 42 ');
+    expect($component->instance()->winningPrizes->pluck('label')->all())->toBe(['Livre']);
+
+    $component->set('ticketSearch', '00120');
+    expect($component->instance()->winningPrizes->pluck('label')->all())->toBe(['Vélo']);
+
+    $component->set('ticketSearch', '777')->assertSee(__('raffle.winners.not_found', ['ticket' => '777']));
+});
+
+test('the winning tickets block is hidden before the draw', function () {
+    RafflePrize::factory()->create(['label' => 'Vélo', 'number' => 1]);
+
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(Index::class)->assertDontSee(__('raffle.winners.title'));
 });
 
 test('a prize can be renamed at any time', function () {

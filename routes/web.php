@@ -44,6 +44,7 @@ Route::redirect('/', '/dashboard')->name('home');
 
 Route::view('donnees-personnelles', 'privacy')->name('privacy');
 Route::get('mode-d-emploi/{guide?}', ShowTutorial::class)->name('tutorial');
+Route::livewire('tombola', RaffleIndex::class)->name('raffle.index');
 
 // Server-to-server call of HelloAsso: no session, no CSRF token (see bootstrap/app.php).
 Route::post('sapins/paiement/notification', PaymentNotification::class)
@@ -94,8 +95,6 @@ Route::middleware('auth')->group(function () {
 
         Route::livewire('recettes/{recipe}', CookieShow::class)->name('show');
     });
-
-    Route::livewire('tombola', RaffleIndex::class)->name('raffle.index');
 
     Route::livewire('concert', ConcertShow::class)->name('concert.index');
     Route::livewire('concert/gestion', ConcertManage::class)->middleware('can:manage-concert')->name('concert.manage');

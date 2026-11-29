@@ -9,6 +9,13 @@ return [
     'ticket' => 'Ticket :ticket',
     'ticket_placeholder' => 'N° du ticket',
     'not_drawn' => 'Pas encore tiré',
+    'prizes_title' => 'Les lots',
+
+    'winners' => [
+        'title' => 'Tickets gagnants',
+        'search' => 'Rechercher un ticket',
+        'not_found' => 'Le ticket :ticket n’est pas gagnant.',
+    ],
 
     'draft' => [
         'badge' => 'Liste en préparation',
