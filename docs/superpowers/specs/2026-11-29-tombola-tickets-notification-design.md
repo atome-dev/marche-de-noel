@@ -49,6 +49,7 @@ Les personnes qui ont acheté des tickets de tombola les déclarent sur `/tombol
 - Saisie : numéros isolés **et** plages.
 - Doublons : un même ticket peut être déclaré par plusieurs personnes ; toutes sont prévenues.
 - Réservé aux personnes connectées.
+- Déclaration possible à tout moment, avant ou après le tirage.
 
 ## Conception
 
@@ -71,7 +72,8 @@ Les personnes qui ont acheté des tickets de tombola les déclarent sur `/tombol
 - Un champ unique accepte `42` ou une plage `101-110` (tolère les espaces, `–` et `à`). Validation : nombres entiers positifs, `first <= last`, **plage de 500 tickets au plus** *(proposition)*.
 - Liste des déclarations de la personne, triée par `first`, chacune supprimable. Une plage affiche son nombre de tickets.
 - Une déclaration déjà couverte entièrement par une autre de la même personne est refusée (« déjà déclaré ») ; les chevauchements partiels sont acceptés tels quels. *(Choix du constructeur.)*
-- Une fois le tirage terminé, la saisie est fermée (ajout et suppression refusés côté serveur) et le bloc affiche le résultat de la personne : lots gagnés, ou « Aucun de vos tickets n'a gagné ».
+- **La saisie reste ouverte à tout moment, avant comme après le tirage** (décision de l'utilisateur). Une fois le tirage terminé, le bloc affiche en plus le résultat de la personne : lots gagnés, ou « Aucun de vos tickets n'a gagné ».
+- Une déclaration faite **après** la fin du tirage n'envoie pas de courriel : la personne voit son résultat aussitôt à l'écran (et un message si elle gagne), et la déclaration est marquée « prévenue » dès sa création. *(Choix du constructeur : la personne est déjà sur la page, et l'on évite un courriel par ticket ajouté.)*
 - Personne d'autre ne voit les tickets déclarés, pas même les responsables. *(Proposition, non contredite.)*
 
 ### Fin du tirage et envoi
@@ -95,7 +97,7 @@ Les personnes qui ont acheté des tickets de tombola les déclarent sur `/tombol
 ## Tests attendus
 
 - Unitaires : analyse de la saisie (numéro, plage, formats tolérés, refus) ; `TicketMatcher` (zéros en tête, plages, ticket non numérique, doublon entre deux personnes).
-- Fonctionnels : saisie réservée aux connectés ; isolement entre personnes ; saisie fermée après le tirage ; bouton réservé à `manage-raffle` et unique ; la commande envoie gagnant et remerciement (`Mail::fake`), respecte la taille du lot, ne renvoie jamais à une personne déjà prévenue, reprend après un échec ; purge et instantanés.
+- Fonctionnels : saisie réservée aux connectés ; isolement entre personnes ; saisie toujours ouverte après le tirage, sans courriel pour une déclaration tardive ; bouton réservé à `manage-raffle` et unique ; la commande envoie gagnant et remerciement (`Mail::fake`), respecte la taille du lot, ne renvoie jamais à une personne déjà prévenue, reprend après un échec ; purge et instantanés.
 
 ## Laissé au constructeur
 

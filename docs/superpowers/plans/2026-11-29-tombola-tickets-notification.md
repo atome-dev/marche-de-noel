@@ -102,9 +102,8 @@ test('normalize', function () {
 - Consumes : `TicketInput::parse`, `TicketMatcher::winsFor`, `RaffleTicket`.
 - Produces :
   - `TicketDeclarations::add(User $user, string $input): RaffleTicket` : lève une `ValidationException` (clé `ticket`) si la saisie est invalide ou déjà couverte entièrement par une déclaration de la même personne (`raffle.tickets.errors.already`).
-  - `TicketDeclarations::isOpen(): bool` : `true` tant que le tirage n'est pas terminé. Dans cette tâche, elle renvoie toujours `true` ; la tâche 4 la branche sur `RaffleDraw`.
   - Composant : propriété `public string $ticketInput = ''` ; actions `addTicket(TicketDeclarations $declarations): void` et `removeTicket(int $ticketId): void` ; computed `myTickets` (déclarations de l'utilisateur, triées par `first`) et `myWins`.
-- Toutes les actions exigent `auth()->check()` (sinon 403) et que `isOpen()` soit vrai (sinon 403). `removeTicket` ne vise que les tickets de l'utilisateur (`auth()->user()->raffleTickets()->findOrFail()`).
+- Toutes les actions exigent `auth()->check()` (sinon 403). La saisie reste ouverte à tout moment (décision de l'utilisateur, 2026-11-29). `removeTicket` ne vise que les tickets de l'utilisateur (`auth()->user()->raffleTickets()->findOrFail()`).
 
 - [ ] **Step 1 : tests fonctionnels**
   - `guests do not see the my tickets block and cannot add tickets` : `get(route('raffle.index'))->assertDontSee(__('raffle.tickets.title'))` ; `Livewire::test(Index::class)->set('ticketInput', '42')->call('addTicket')->assertForbidden()`.
@@ -131,13 +130,13 @@ test('normalize', function () {
   - `Draw::finish(User $by): bool` : crée la ligne dans une transaction avec `lockForUpdate`. Renvoie `false` si le tirage est déjà terminé ou si aucun lot n'a de ticket gagnant.
   - `Draw::progress(): array{notified: int, total: int}` : nombre d'utilisateurs distincts ayant des déclarations ; parmi eux, ceux dont toutes les déclarations ont `notified_at`.
   - Composant : action `finishDraw(Draw $draw): void` (`manage-raffle`, toast `raffle.draw.toasts.finished`) ; computed `drawProgress` (null si le tirage n'est pas terminé).
-- `TicketDeclarations::isOpen()` devient `! app(Draw::class)->isFinished()`.
+- `TicketDeclarations::add()` : si le tirage est terminé, la déclaration est créée avec `notified_at = now()` (aucun courriel ; résultat affiché aussitôt, toast `raffle.tickets.toasts.won` si elle gagne).
 
 - [ ] **Step 1 : tests**
   - `only raffle managers and admins can finish the draw` : un bénévole et un visiteur reçoivent 403 ; un responsable réussit.
   - `the draw cannot be finished without any winning ticket`.
   - `finishing twice creates a single draw` : appeler `finishDraw` deux fois ; `RaffleDraw::count()` vaut 1.
-  - `declarations are closed once the draw is finished` : `addTicket` et `removeTicket` renvoient 403 ; le bloc affiche les victoires de la personne (« Le ticket 105 gagne : Vélo (lot n° 3) ») ou `raffle.tickets.no_win`.
+  - `declarations stay open after the draw and show the result at once` : après la fin, `addTicket('105')` réussit, la déclaration a `notified_at` renseigné, et le bloc affiche « Le ticket 105 gagne : Vélo (lot n° 3) » ; une personne sans gain voit `raffle.tickets.no_win` ; `removeTicket` fonctionne.
   - `managers see the notification progress` : après le clic, la page affiche « 0 / 2 participants prévenus ».
 - [ ] **Step 2 : lancer les tests.** Résultat attendu : FAIL.
 - [ ] **Step 3 : implémenter.** Le bouton « Tirage terminé, prévenir les participants » se place dans l'encadré des responsables. Il n'apparaît que si la liste est validée, qu'un ticket gagnant est saisi et que le tirage n'est pas terminé. Son `wire:confirm` annonce le nombre de participants (`raffle.draw.confirm`, `:count`) et rappelle qu'une correction ultérieure ne sera pas renvoyée.
