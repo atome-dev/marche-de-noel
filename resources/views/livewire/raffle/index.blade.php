@@ -45,10 +45,15 @@
 
             <div class="divide-y divide-brand-line overflow-hidden rounded-2xl border border-brand-line bg-white">
                 @forelse ($this->winningPrizes as $prize)
-                    <div class="flex items-center gap-3 p-3" wire:key="winner-{{ $prize->id }}">
-                        <flux:badge color="green" icon="ticket" class="shrink-0">{{ __('raffle.ticket', ['ticket' => $prize->winning_ticket]) }}</flux:badge>
-                        <span class="min-w-0 flex-1">{{ $prize->label }}</span>
+                    <div @class(['flex flex-wrap items-center gap-x-3 gap-y-1 p-3', 'bg-zinc-50' => $prize->isCollected()]) wire:key="winner-{{ $prize->id }}">
+                        <flux:badge :color="$prize->isCollected() ? 'zinc' : 'green'" icon="ticket" class="shrink-0">{{ __('raffle.ticket', ['ticket' => $prize->winning_ticket]) }}</flux:badge>
+                        <span @class(['min-w-0 flex-1 basis-40', 'text-zinc-500' => $prize->isCollected()])>{{ $prize->label }}</span>
                         <span class="shrink-0 text-sm text-zinc-500">{{ __('raffle.number', ['number' => $prize->displayNumber()]) }}</span>
+                        @if ($this->canManage)
+                            @include('livewire.raffle.partials.collected-toggle')
+                        @elseif ($prize->isCollected())
+                            <flux:badge size="sm" color="zinc" icon="check" class="shrink-0">{{ __('raffle.collected.badge') }}</flux:badge>
+                        @endif
                     </div>
                 @empty
                     <div class="p-6 text-center text-sm text-zinc-500">{{ __('raffle.winners.not_found', ['ticket' => trim($ticketSearch)]) }}</div>
@@ -87,6 +92,9 @@
                                     x-on:keydown.enter.prevent="$wire.saveTicket({{ $prize->id }}, ticket)"
                                     x-on:blur="ticket !== @js($prize->winning_ticket ?? '') && $wire.saveTicket({{ $prize->id }}, ticket)" />
                             </div>
+                            @if (filled($prize->winning_ticket))
+                                @include('livewire.raffle.partials.collected-toggle')
+                            @endif
                         @else
                             <flux:button size="sm" variant="ghost" icon="chevron-up" wire:click="moveUp({{ $prize->id }})" :disabled="$loop->first" :aria-label="__('raffle.form.move_up')" />
                             <flux:button size="sm" variant="ghost" icon="chevron-down" wire:click="moveDown({{ $prize->id }})" :disabled="$loop->last" :aria-label="__('raffle.form.move_down')" />

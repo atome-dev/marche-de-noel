@@ -219,6 +219,54 @@ test('anyone can download the winning tickets as a pdf sorted by ticket number',
         ->and(strpos($html, '0042'))->toBeLessThan(strpos($html, '120'));
 });
 
+test('raffle managers mark drawn prizes as collected, and can undo it', function () {
+    $this->actingAs(raffleManager());
+    $drawn = RafflePrize::factory()->create(['number' => 1, 'winning_ticket' => '12']);
+    $notDrawn = RafflePrize::factory()->create(['number' => 2]);
+
+    Livewire::test(Index::class)->call('toggleCollected', $drawn->id);
+    expect($drawn->refresh()->isCollected())->toBeTrue();
+
+    Livewire::test(Index::class)->call('toggleCollected', $drawn->id);
+    expect($drawn->refresh()->isCollected())->toBeFalse();
+
+    Livewire::test(Index::class)->call('toggleCollected', $notDrawn->id)->assertForbidden();
+});
+
+test('volunteers and guests cannot mark a prize as collected', function () {
+    $prize = RafflePrize::factory()->create(['number' => 1, 'winning_ticket' => '12']);
+
+    Livewire::test(Index::class)->call('toggleCollected', $prize->id)->assertForbidden();
+
+    $this->actingAs(User::factory()->create());
+    Livewire::test(Index::class)->call('toggleCollected', $prize->id)->assertForbidden();
+
+    expect($prize->refresh()->isCollected())->toBeFalse();
+});
+
+test('clearing the winning ticket clears the collection', function () {
+    $this->actingAs(raffleManager());
+    $prize = app(PrizeList::class)->add('A');
+
+    Livewire::test(Index::class)->call('validateList')->call('saveTicket', $prize->id, '12')
+        ->call('toggleCollected', $prize->id)->call('saveTicket', $prize->id, '');
+
+    expect($prize->refresh()->collected_at)->toBeNull();
+});
+
+test('collected prizes come after the prizes waiting to be collected', function () {
+    RafflePrize::factory()->create(['label' => 'Vélo', 'number' => 1, 'winning_ticket' => '5', 'collected_at' => now()]);
+    RafflePrize::factory()->create(['label' => 'Livre', 'number' => 2, 'winning_ticket' => '80']);
+    RafflePrize::factory()->create(['label' => 'Bougie', 'number' => 3, 'winning_ticket' => '30']);
+
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(Index::class)
+        ->assertSeeInOrder(['Ticket 30', 'Ticket 80', 'Ticket 5', __('raffle.collected.badge')]);
+
+    expect(app(WinningTickets::class)->sorted()->pluck('label')->all())->toBe(['Bougie', 'Livre', 'Vélo']);
+});
+
 test('the winning tickets block is hidden before the draw', function () {
     RafflePrize::factory()->create(['label' => 'Vélo', 'number' => 1]);
 

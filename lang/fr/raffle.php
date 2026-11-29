@@ -18,8 +18,16 @@ return [
         'pdf' => 'Télécharger la liste en PDF',
     ],
 
+    'collected' => [
+        'badge' => 'Récupéré',
+        'mark' => 'Marquer récupéré',
+        'undo' => 'Annuler la récupération',
+        'undo_confirm' => 'Le lot du ticket :ticket n’a pas été récupéré ?',
+    ],
+
     'pdf' => [
         'number' => 'lot :number',
+        'collected' => 'récupéré',
     ],
 
     'draft' => [

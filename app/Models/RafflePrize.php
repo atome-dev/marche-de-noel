@@ -18,14 +18,30 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $position
  * @property int|null $number
  * @property string|null $winning_ticket
+ * @property CarbonImmutable|null $collected_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['label', 'position', 'number', 'winning_ticket'])]
+#[Fillable(['label', 'position', 'number', 'winning_ticket', 'collected_at'])]
 class RafflePrize extends Model
 {
     /** @use HasFactory<RafflePrizeFactory> */
     use HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'collected_at' => 'datetime',
+        ];
+    }
+
+    public function isCollected(): bool
+    {
+        return $this->collected_at !== null;
+    }
 
     /**
      * Number shown to everyone: frozen once the list is validated.

@@ -6,7 +6,8 @@ use App\Models\RafflePrize;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Drawn prizes sorted by winning ticket, for the results page and its PDF.
+ * Drawn prizes sorted by winning ticket, for the results page and its PDF:
+ * prizes waiting to be collected first, then the collected ones.
  */
 class WinningTickets
 {
@@ -24,7 +25,8 @@ class WinningTickets
             ->filter(fn (RafflePrize $prize): bool => filled($prize->winning_ticket))
             ->filter(fn (RafflePrize $prize): bool => $search === ''
                 || str_contains(self::normalize($prize->winning_ticket), $search))
-            ->sort(fn (RafflePrize $a, RafflePrize $b): int => self::compare($a->winning_ticket, $b->winning_ticket))
+            ->sort(fn (RafflePrize $a, RafflePrize $b): int => $a->isCollected() <=> $b->isCollected()
+                ?: self::compare($a->winning_ticket, $b->winning_ticket))
             ->values();
     }
 

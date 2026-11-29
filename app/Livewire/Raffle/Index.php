@@ -122,11 +122,28 @@ class Index extends Component
 
         RafflePrize::findOrFail($prizeId)->update([
             'winning_ticket' => filled($validated['winning_ticket']) ? $validated['winning_ticket'] : null,
+            ...(filled($validated['winning_ticket']) ? [] : ['collected_at' => null]),
         ]);
 
         $this->refreshList();
 
         Flux::toast(variant: 'success', text: __('raffle.toasts.saved'));
+    }
+
+    /**
+     * Mark a drawn prize as collected by its winner, or undo it.
+     */
+    public function toggleCollected(int $prizeId): void
+    {
+        $this->authorize('manage-raffle');
+
+        $prize = RafflePrize::findOrFail($prizeId);
+
+        abort_if(blank($prize->winning_ticket), 403);
+
+        $prize->update(['collected_at' => $prize->isCollected() ? null : now()]);
+
+        $this->refreshList();
     }
 
     /**
