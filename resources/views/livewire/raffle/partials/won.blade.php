@@ -16,4 +16,9 @@
             </li>
         @endforeach
     </ul>
+
+    <div class="rounded-xl bg-white p-3 text-sm">
+        <p class="mb-1 font-semibold">{{ __('raffle.mail.collection_title') }}</p>
+        @include('raffle.partials.collection')
+    </div>
 </div>

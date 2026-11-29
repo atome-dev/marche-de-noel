@@ -43,6 +43,16 @@ return [
         'line' => 'Ticket :ticket : :label (lot n° :number)',
     ],
 
+    'mail' => [
+        'subject_winner' => ':name : vous avez gagné à la tombola !',
+        'subject_thanks' => ':name : résultat de la tombola',
+        'greeting' => 'Bonjour :first_name,',
+        'winner_intro' => 'Le tirage de la tombola a eu lieu et vous avez gagné :',
+        'collection_title' => 'Retrait des lots',
+        'thanks_intro' => 'Le tirage de la tombola a eu lieu. Aucun de vos tickets n’a gagné cette fois-ci, mais un grand merci pour votre participation : elle soutient les projets de l’école.',
+        'action' => 'Voir les résultats',
+    ],
+
     'draw' => [
         'finish' => 'Tirage terminé, prévenir les participants',
         'confirm' => '{0} Déclarer le tirage terminé ? Aucun participant n’a encore enregistré de ticket. Les corrections faites ensuite ne seront pas renvoyées par courriel.|{1} Déclarer le tirage terminé ? :count participant recevra le résultat par courriel. Les corrections faites ensuite ne seront pas renvoyées.|[2,*] Déclarer le tirage terminé ? :count participants recevront le résultat par courriel. Les corrections faites ensuite ne seront pas renvoyées.',

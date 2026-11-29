@@ -9,3 +9,6 @@ $snapshot = Schedule::command('marche:snapshot')->everyFifteenMinutes()->without
 if (filled(config('marche.snapshots.heartbeat_url'))) {
     $snapshot->pingOnSuccess(config('marche.snapshots.heartbeat_url'));
 }
+
+// Tombola : envoi par lots du résultat du tirage aux participants (voir App\Raffle\ResultNotifier).
+Schedule::command('marche:raffle-notify')->everyMinute()->withoutOverlapping();

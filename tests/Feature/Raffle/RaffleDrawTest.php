@@ -65,6 +65,7 @@ test('declarations stay open after the draw and show the result at once', functi
     $component = Livewire::test(Index::class)->set('ticketInput', '100-110')->call('addTicket')->assertHasNoErrors();
 
     expect($component->html())->toContain(__('raffle.won.title'))
+        ->toContain(e(config('raffle.collection.place')))
         ->toContain(__('raffle.won.line', ['ticket' => 105, 'label' => 'Vélo', 'number' => 3]))
         ->and($winner->raffleTickets()->first()->notified_at)->not->toBeNull();
 

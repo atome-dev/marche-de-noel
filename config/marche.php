@@ -49,6 +49,11 @@ return [
     'timezone' => env('MARCHE_TIMEZONE', 'Europe/Paris'),
 
     // Instantanés des données (marche:snapshot, toutes les 15 minutes) : durée de conservation en jours.
+    'raffle' => [
+        // Nombre de courriels de résultat envoyés à chaque passage du planificateur (chaque minute).
+        'notify_batch' => max(1, (int) env('RAFFLE_NOTIFY_BATCH', 50)),
+    ],
+
     'snapshots' => [
         'retention_days' => (int) env('SNAPSHOT_RETENTION_DAYS', 30),
 
