@@ -44,5 +44,9 @@
             <span>{{ __('auth_pages.login.no_account') }}</span>
             <flux:link :href="route('register')" wire:navigate>{{ __('auth_pages.login.register') }}</flux:link>
         </div>
+
+        <flux:button variant="filled" icon="gift" class="w-full" :href="route('raffle.index')">
+            {{ __('auth_pages.login.raffle') }}
+        </flux:button>
     </div>
 </x-layouts::auth>

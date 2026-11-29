@@ -1,7 +1,9 @@
 <section class="mx-auto w-full max-w-3xl space-y-6">
     <div>
         <flux:heading size="xl" level="1" class="font-display">{{ __('raffle.title') }}</flux:heading>
-        <flux:subheading>{{ __('raffle.description') }}</flux:subheading>
+        @if (filled(__('raffle.description')))
+            <flux:subheading>{{ __('raffle.description') }}</flux:subheading>
+        @endif
     </div>
 
     @if ($this->canManage)
@@ -33,7 +35,10 @@
 
     @if ($this->hasWinningTickets)
         <div class="space-y-3">
-            <flux:heading size="lg" level="2">{{ __('raffle.winners.title') }}</flux:heading>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <flux:heading size="lg" level="2">{{ __('raffle.winners.title') }}</flux:heading>
+                <flux:button size="sm" icon="arrow-down-tray" :href="route('raffle.winners.pdf')">{{ __('raffle.winners.pdf') }}</flux:button>
+            </div>
 
             <flux:input wire:model.live.debounce.300ms="ticketSearch" icon="magnifying-glass" inputmode="numeric" clearable
                 :label="__('raffle.winners.search')" :placeholder="__('raffle.ticket_placeholder')" />

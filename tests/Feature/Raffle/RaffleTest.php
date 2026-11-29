@@ -6,6 +6,7 @@ use App\Models\RafflePrize;
 use App\Models\Stand;
 use App\Models\User;
 use App\Raffle\PrizeList;
+use App\Raffle\WinningTickets;
 use Livewire\Livewire;
 
 function raffleManager(): User
@@ -196,6 +197,26 @@ test('a winning ticket can be searched by number, ignoring leading zeros', funct
     expect($component->instance()->winningPrizes->pluck('label')->all())->toBe(['Vélo']);
 
     $component->set('ticketSearch', '777')->assertSee(__('raffle.winners.not_found', ['ticket' => '777']));
+});
+
+test('anyone can download the winning tickets as a pdf sorted by ticket number', function () {
+    RafflePrize::factory()->create(['label' => 'Vélo', 'number' => 1, 'winning_ticket' => '120']);
+    RafflePrize::factory()->create(['label' => 'Livre', 'number' => 2, 'winning_ticket' => '0042']);
+    RafflePrize::factory()->create(['label' => 'Pas tiré', 'number' => 3]);
+
+    $this->get(route('raffle.index'))->assertSee(route('raffle.winners.pdf'));
+
+    $response = $this->get(route('raffle.winners.pdf'));
+
+    $response->assertOk()->assertHeader('content-type', 'application/pdf');
+    expect(substr($response->getContent(), 0, 4))->toBe('%PDF');
+
+    $html = view('raffle.winning-tickets-pdf', [
+        'columns' => collect([app(WinningTickets::class)->sorted()]),
+        'rowCount' => 2,
+    ])->render();
+    expect($html)->toContain('Livre')->not->toContain('Pas tiré')
+        ->and(strpos($html, '0042'))->toBeLessThan(strpos($html, '120'));
 });
 
 test('the winning tickets block is hidden before the draw', function () {

@@ -5,7 +5,9 @@ use App\Models\User;
 test('login screen can be rendered', function () {
     $response = $this->get(route('login'));
 
-    $response->assertOk();
+    $response->assertOk()
+        ->assertSee(route('raffle.index'))
+        ->assertSee(__('auth_pages.login.raffle'));
 });
 
 test('users can authenticate using the login screen', function () {

@@ -4,6 +4,7 @@ namespace App\Livewire\Raffle;
 
 use App\Models\RafflePrize;
 use App\Raffle\PrizeList;
+use App\Raffle\WinningTickets;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -139,21 +140,13 @@ class Index extends Component
 
     /**
      * Drawn prizes sorted by winning ticket, filtered by the ticket search.
-     * Leading zeros are ignored: « 421 » finds ticket « 0421 ».
      *
      * @return Collection<int, RafflePrize>
      */
     #[Computed]
     public function winningPrizes(): Collection
     {
-        $search = self::normalizeTicket($this->ticketSearch);
-
-        return $this->prizes
-            ->filter(fn (RafflePrize $prize): bool => filled($prize->winning_ticket))
-            ->filter(fn (RafflePrize $prize): bool => $search === ''
-                || str_contains(self::normalizeTicket($prize->winning_ticket), $search))
-            ->sort(fn (RafflePrize $a, RafflePrize $b): int => self::compareTickets($a->winning_ticket, $b->winning_ticket))
-            ->values();
+        return app(WinningTickets::class)->sorted($this->prizes, $this->ticketSearch);
     }
 
     #[Computed]
@@ -184,25 +177,5 @@ class Index extends Component
     private function refreshList(): void
     {
         unset($this->prizes, $this->isValidated, $this->winningPrizes, $this->hasWinningTickets);
-    }
-
-    private static function normalizeTicket(string $ticket): string
-    {
-        $ticket = mb_strtolower(trim($ticket));
-        $withoutZeros = ltrim($ticket, '0');
-
-        return $withoutZeros === '' && $ticket !== '' ? '0' : $withoutZeros;
-    }
-
-    /**
-     * Numeric tickets in numeric order, then any other ticket in natural order.
-     */
-    private static function compareTickets(string $a, string $b): int
-    {
-        if (ctype_digit($a) && ctype_digit($b)) {
-            return [(int) $a, $a] <=> [(int) $b, $b];
-        }
-
-        return strnatcasecmp($a, $b);
     }
 }

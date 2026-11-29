@@ -11,6 +11,7 @@ return [
         'submit' => 'Se connecter',
         'no_account' => 'Pas encore de compte ?',
         'register' => 'Créer un compte',
+        'raffle' => 'Voir les lots et les tickets gagnants de la tombola',
     ],
 
     'forgot' => [

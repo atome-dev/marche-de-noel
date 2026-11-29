@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Tombola',
-    'description' => 'Les lots de la tombola. Le tirage commence par le dernier numéro et se termine par le lot n° 1.',
+    'description' => '',
     'empty' => 'Aucun lot pour le moment.',
     'number' => 'Lot n° :number',
     'winning_ticket' => 'Ticket gagnant',
@@ -15,6 +15,11 @@ return [
         'title' => 'Tickets gagnants',
         'search' => 'Rechercher un ticket',
         'not_found' => 'Le ticket :ticket n’est pas gagnant.',
+        'pdf' => 'Télécharger la liste en PDF',
+    ],
+
+    'pdf' => [
+        'number' => 'lot :number',
     ],
 
     'draft' => [

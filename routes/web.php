@@ -7,6 +7,7 @@ use App\Http\Controllers\Cookies\ExportOrders;
 use App\Http\Controllers\Documents\ShowDocument;
 use App\Http\Controllers\Help\ShowTutorial;
 use App\Http\Controllers\Planning\PrintPlanning;
+use App\Http\Controllers\Raffle\ExportWinningTickets;
 use App\Http\Controllers\TreeOrders\DownloadDocument as DownloadTreeOrderDocument;
 use App\Http\Controllers\TreeOrders\ExportTreeOrders;
 use App\Http\Controllers\TreeOrders\PaymentAborted;
@@ -45,6 +46,7 @@ Route::redirect('/', '/dashboard')->name('home');
 Route::view('donnees-personnelles', 'privacy')->name('privacy');
 Route::get('mode-d-emploi/{guide?}', ShowTutorial::class)->name('tutorial');
 Route::livewire('tombola', RaffleIndex::class)->name('raffle.index');
+Route::get('tombola/tickets-gagnants.pdf', ExportWinningTickets::class)->middleware('throttle:30,1')->name('raffle.winners.pdf');
 
 // Server-to-server call of HelloAsso: no session, no CSRF token (see bootstrap/app.php).
 Route::post('sapins/paiement/notification', PaymentNotification::class)
