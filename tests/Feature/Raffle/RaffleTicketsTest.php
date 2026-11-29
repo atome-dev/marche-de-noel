@@ -68,3 +68,9 @@ test('a volunteer only sees and removes their own tickets', function () {
     Livewire::test(Index::class)->call('removeTicket', $mine->id);
     expect($mine->fresh())->toBeNull();
 });
+
+test('the ticket field opens a full keyboard so that ranges can be typed on a phone', function () {
+    $this->actingAs(User::factory()->create());
+
+    expect(Livewire::test(Index::class)->html())->not->toContain('inputmode="numeric"');
+});

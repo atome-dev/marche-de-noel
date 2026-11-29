@@ -263,6 +263,15 @@ class Index extends Component
     }
 
     /**
+     * @return list<string>
+     */
+    #[Computed]
+    public function invalidWinningTickets(): array
+    {
+        return app(Draw::class)->invalidWinningTickets();
+    }
+
+    /**
      * People who declared tickets, announced before the draw is finished.
      */
     #[Computed]
@@ -292,6 +301,6 @@ class Index extends Component
 
     private function refreshList(): void
     {
-        unset($this->prizes, $this->isValidated, $this->winningPrizes, $this->hasWinningTickets, $this->myWins);
+        unset($this->prizes, $this->isValidated, $this->winningPrizes, $this->hasWinningTickets, $this->myWins, $this->invalidWinningTickets);
     }
 }

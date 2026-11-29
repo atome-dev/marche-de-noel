@@ -14,10 +14,12 @@
 return [
 
     // Retrait des lots : lieu, période et précisions éventuelles (texte libre).
+    // Laissés vides, la rubrique « Retrait des lots » n'apparaît ni sur la page
+    // ni dans le courriel. Exemple : 'place' => 'À l’école, à l’accueil'.
     'collection' => [
-        'place' => 'À l’école, au bureau de l’accueil',
-        'when' => 'Du lundi au vendredi, de 8 h 30 à 16 h 30, jusqu’au vendredi 18 décembre',
-        'details' => 'Présentez votre ticket gagnant pour retirer votre lot.',
+        'place' => '',
+        'when' => '',
+        'details' => '',
     ],
 
 ];

@@ -19,13 +19,29 @@ class Draw
     }
 
     /**
-     * Returns false when the draw is already finished or no prize has a winning ticket.
+     * Winning tickets that are not plain numbers: they would match no declared
+     * ticket, so the draw cannot be finished while one remains.
+     *
+     * @return list<string>
+     */
+    public function invalidWinningTickets(): array
+    {
+        return RafflePrize::query()->whereNotNull('winning_ticket')->ordered()->pluck('winning_ticket')
+            ->filter(fn (string $ticket): bool => TicketInput::normalize($ticket) === null)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Returns false when the draw is already finished, no prize has a winning
+     * ticket, or a winning ticket is not a plain number.
      */
     public function finish(User $by): bool
     {
         return DB::transaction(function () use ($by): bool {
             if (RaffleDraw::query()->lockForUpdate()->exists()
-                || ! RafflePrize::query()->whereNotNull('winning_ticket')->exists()) {
+                || ! RafflePrize::query()->whereNotNull('winning_ticket')->exists()
+                || $this->invalidWinningTickets() !== []) {
                 return false;
             }
 

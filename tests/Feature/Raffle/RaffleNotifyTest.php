@@ -80,6 +80,17 @@ test('a winner whose prizes are all collected receives no mail', function () {
     expect($ticket->fresh()->notified_at)->not->toBeNull();
 });
 
+test('the mail has no collection section when no collection details are set', function () {
+    Mail::fake();
+    config(['raffle.collection' => ['place' => '', 'when' => '', 'details' => '']]);
+    RaffleTicket::factory()->range(105, 105)->create();
+    finishDraw();
+
+    $this->artisan('marche:raffle-notify')->assertSuccessful();
+
+    Mail::assertSent(RaffleResult::class, fn (RaffleResult $mail): bool => ! str_contains($mail->render(), __('raffle.mail.collection_title')));
+});
+
 test('a person with several declarations receives a single mail', function () {
     Mail::fake();
     $user = User::factory()->create();
@@ -148,5 +159,6 @@ test('the command is scheduled every minute', function () {
         ->first(fn (ScheduledEvent $event): bool => str_contains($event->command ?? '', 'marche:raffle-notify'));
 
     expect($event)->not->toBeNull()
-        ->and($event->expression)->toBe('* * * * *');
+        ->and($event->expression)->toBe('* * * * *')
+        ->and($event->expiresAt)->toBe(10);
 });

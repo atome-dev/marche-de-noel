@@ -58,6 +58,7 @@ test('finishing twice creates a single draw', function () {
 });
 
 test('declarations stay open after the draw and show the result at once', function () {
+    config(['raffle.collection.place' => 'Salle des fêtes de l’école']);
     $winner = User::factory()->create();
     app(Draw::class)->finish(drawManager());
 
@@ -94,4 +95,36 @@ test('managers see the notification progress', function () {
         ->call('finishDraw')
         ->assertDontSee(__('raffle.draw.finish'))
         ->assertSee(__('raffle.draw.progress', ['notified' => 0, 'total' => 2]));
+});
+
+test('the finish button waits for at least one participant', function () {
+    $this->actingAs(drawManager());
+
+    Livewire::test(Index::class)->assertDontSee(__('raffle.draw.finish'))->assertSee(__('raffle.draw.waiting'));
+
+    RaffleTicket::factory()->create();
+
+    Livewire::test(Index::class)->assertSee(__('raffle.draw.finish'));
+});
+
+test('the draw is refused while a winning ticket is not a plain number', function () {
+    RaffleTicket::factory()->create();
+    RafflePrize::factory()->create(['label' => 'Livre', 'number' => 4, 'winning_ticket' => 'B42']);
+    $this->actingAs(drawManager());
+
+    Livewire::test(Index::class)
+        ->assertSee(__('raffle.draw.invalid_tickets', ['tickets' => 'B42']))
+        ->assertDontSee(__('raffle.draw.finish'))
+        ->call('finishDraw');
+
+    expect(app(Draw::class)->isFinished())->toBeFalse();
+});
+
+test('the collection box is hidden when no collection details are set', function () {
+    config(['raffle.collection' => ['place' => '', 'when' => '', 'details' => '']]);
+    RaffleTicket::factory()->range(105, 105)->create(['user_id' => ($winner = User::factory()->create())->id]);
+    app(Draw::class)->finish(drawManager());
+    $this->actingAs($winner);
+
+    Livewire::test(Index::class)->assertSee(__('raffle.won.title'))->assertDontSee(__('raffle.mail.collection_title'));
 });

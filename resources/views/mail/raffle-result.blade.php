@@ -8,9 +8,11 @@
 - **{{ __('raffle.won.line', ['ticket' => $win['ticket'], 'label' => $win['prize']->label, 'number' => $win['prize']->displayNumber()]) }}**
 @endforeach
 
+@if (array_filter(config('raffle.collection', [])))
 ## {{ __('raffle.mail.collection_title') }}
 
 @include('raffle.partials.collection')
+@endif
 @else
 {{ __('raffle.mail.thanks_intro') }}
 @endif

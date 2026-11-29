@@ -7,7 +7,7 @@
 
     <form wire:submit="addTicket" class="flex items-start gap-2">
         <div class="flex-1">
-            <flux:input wire:model="ticketInput" icon="ticket" inputmode="numeric" autocomplete="off"
+            <flux:input wire:model="ticketInput" icon="ticket" autocomplete="off"
                 :aria-label="__('raffle.tickets.label')" :placeholder="__('raffle.tickets.placeholder')" />
             <flux:error name="ticketInput" />
         </div>

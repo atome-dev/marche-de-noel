@@ -55,8 +55,10 @@ return [
 
     'draw' => [
         'finish' => 'Tirage terminé, prévenir les participants',
-        'confirm' => '{0} Déclarer le tirage terminé ? Aucun participant n’a encore enregistré de ticket. Les corrections faites ensuite ne seront pas renvoyées par courriel.|{1} Déclarer le tirage terminé ? :count participant recevra le résultat par courriel. Les corrections faites ensuite ne seront pas renvoyées.|[2,*] Déclarer le tirage terminé ? :count participants recevront le résultat par courriel. Les corrections faites ensuite ne seront pas renvoyées.',
+        'confirm' => '{1} Déclarer le tirage terminé ? :count participant recevra le résultat par courriel. Les corrections faites ensuite ne seront pas renvoyées.|[2,*] Déclarer le tirage terminé ? :count participants recevront le résultat par courriel. Les corrections faites ensuite ne seront pas renvoyées.',
         'progress' => ':notified / :total participants prévenus',
+        'waiting' => 'Le bouton « Tirage terminé » apparaîtra dès qu’un participant aura enregistré ses tickets.',
+        'invalid_tickets' => 'Corrigez ces tickets gagnants, qui ne sont pas de simples numéros, avant de déclarer le tirage terminé : :tickets',
         'toasts' => [
             'finished' => 'Tirage terminé : les participants vont recevoir le résultat par courriel.',
         ],

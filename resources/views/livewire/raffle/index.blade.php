@@ -22,6 +22,11 @@
                 <flux:badge color="green" icon="envelope" class="shrink-0">
                     {{ __('raffle.draw.progress', $this->drawProgress) }}
                 </flux:badge>
+            @elseif ($this->isValidated && $this->hasWinningTickets && $this->invalidWinningTickets !== [])
+                <flux:callout icon="exclamation-triangle" color="amber" class="sm:max-w-xs"
+                    :text="__('raffle.draw.invalid_tickets', ['tickets' => implode(', ', $this->invalidWinningTickets)])" />
+            @elseif ($this->isValidated && $this->hasWinningTickets && $this->participantCount === 0)
+                <p class="text-sm text-zinc-600 sm:max-w-xs">{{ __('raffle.draw.waiting') }}</p>
             @elseif ($this->isValidated && $this->hasWinningTickets)
                 <flux:button variant="primary" icon="megaphone" wire:click="finishDraw" class="shrink-0"
                     wire:confirm="{{ trans_choice('raffle.draw.confirm', $this->participantCount, ['count' => $this->participantCount]) }}">
