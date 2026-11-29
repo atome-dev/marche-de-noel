@@ -33,6 +33,10 @@
         </form>
     @endif
 
+    @auth
+        @include('livewire.raffle.partials.my-tickets')
+    @endauth
+
     @if ($this->hasWinningTickets)
         <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">

@@ -20,6 +20,14 @@ return [
 
     'tickets' => [
         'title' => 'Mes tickets',
+        'help' => 'Enregistrez vos numéros de tickets : vous recevrez le résultat du tirage par courriel.',
+        'label' => 'Numéro ou plage de tickets',
+        'placeholder' => '42 ou 101-110',
+        'add' => 'Enregistrer',
+        'range' => ':first → :last',
+        'count' => '{1} :count ticket|[2,*] :count tickets',
+        'remove' => 'Retirer',
+        'empty' => 'Aucun ticket enregistré pour le moment.',
         'errors' => [
             'invalid' => 'Saisissez un numéro (42) ou une plage (101-110).',
             'order' => 'Le premier numéro de la plage doit être le plus petit.',

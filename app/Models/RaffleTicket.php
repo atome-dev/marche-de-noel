@@ -46,7 +46,7 @@ class RaffleTicket extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function count(): int
+    public function ticketCount(): int
     {
         return $this->last - $this->first + 1;
     }

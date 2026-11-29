@@ -3,13 +3,17 @@
 namespace App\Livewire\Raffle;
 
 use App\Models\RafflePrize;
+use App\Models\RaffleTicket;
 use App\Raffle\PrizeList;
+use App\Raffle\TicketDeclarations;
+use App\Raffle\TicketMatcher;
 use App\Raffle\WinningTickets;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -21,12 +25,44 @@ use Livewire\Component;
  * @property-read bool $hasWinningTickets
  * @property-read bool $isValidated
  * @property-read bool $canManage
+ * @property-read Collection<int, RaffleTicket> $myTickets
+ * @property-read \Illuminate\Support\Collection<int, array{prize: RafflePrize, ticket: int}> $myWins
  */
 class Index extends Component
 {
     public string $label = '';
 
     public string $ticketSearch = '';
+
+    public string $ticketInput = '';
+
+    /**
+     * A volunteer declares a ticket or a range of tickets, at any time.
+     */
+    public function addTicket(TicketDeclarations $declarations): void
+    {
+        abort_unless(auth()->check(), 403);
+
+        $this->resetErrorBag('ticketInput');
+
+        try {
+            $declarations->add(auth()->user(), $this->ticketInput);
+        } catch (ValidationException $exception) {
+            throw ValidationException::withMessages(['ticketInput' => $exception->errors()['ticket'] ?? []]);
+        }
+
+        $this->reset('ticketInput');
+        unset($this->myTickets, $this->myWins);
+    }
+
+    public function removeTicket(int $ticketId): void
+    {
+        abort_unless(auth()->check(), 403);
+
+        auth()->user()->raffleTickets()->findOrFail($ticketId)->delete();
+
+        unset($this->myTickets, $this->myWins);
+    }
 
     public function add(PrizeList $list): void
     {
@@ -172,6 +208,24 @@ class Index extends Component
         return $this->prizes->contains(fn (RafflePrize $prize): bool => filled($prize->winning_ticket));
     }
 
+    /**
+     * @return Collection<int, RaffleTicket>
+     */
+    #[Computed]
+    public function myTickets(): Collection
+    {
+        return auth()->user()?->raffleTickets()->orderBy('first')->orderBy('last')->get() ?? new Collection;
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<int, array{prize: RafflePrize, ticket: int}>
+     */
+    #[Computed]
+    public function myWins(): \Illuminate\Support\Collection
+    {
+        return auth()->check() ? app(TicketMatcher::class)->winsFor(auth()->user()) : collect();
+    }
+
     #[Computed]
     public function isValidated(): bool
     {
@@ -193,6 +247,6 @@ class Index extends Component
 
     private function refreshList(): void
     {
-        unset($this->prizes, $this->isValidated, $this->winningPrizes, $this->hasWinningTickets);
+        unset($this->prizes, $this->isValidated, $this->winningPrizes, $this->hasWinningTickets, $this->myWins);
     }
 }
