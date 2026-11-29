@@ -49,6 +49,8 @@ class SnapshotStore
         'commitments',
         'ingredient_orders',
         'raffle_prizes',
+        'raffle_tickets',
+        'raffle_draws',
         'documents',
         'scores',
         'tree_orders',

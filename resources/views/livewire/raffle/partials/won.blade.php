@@ -7,12 +7,14 @@
 
     <ul class="space-y-2">
         @foreach ($this->myWins as $win)
-            <li class="flex flex-wrap items-center gap-2" wire:key="won-{{ $win['prize']->id }}">
-                <flux:icon name="gift" variant="mini" class="text-green-700" />
-                <span class="font-semibold">{{ __('raffle.won.line', ['ticket' => $win['ticket'], 'label' => $win['prize']->label, 'number' => $win['prize']->displayNumber()]) }}</span>
-                @if ($win['prize']->isCollected())
-                    <flux:badge size="sm" color="zinc" icon="check">{{ __('raffle.collected.badge') }}</flux:badge>
-                @endif
+            <li class="flex items-start gap-2" wire:key="won-{{ $win['prize']->id }}">
+                <flux:icon name="gift" variant="mini" class="mt-0.5 shrink-0 text-green-700" />
+                <div class="min-w-0 flex-1">
+                    <span class="font-semibold">{{ __('raffle.won.line', ['ticket' => $win['ticket'], 'label' => $win['prize']->label, 'number' => $win['prize']->displayNumber()]) }}</span>
+                    @if ($win['prize']->isCollected())
+                        <flux:badge size="sm" color="zinc" icon="check" class="ms-1">{{ __('raffle.collected.badge') }}</flux:badge>
+                    @endif
+                </div>
             </li>
         @endforeach
     </ul>

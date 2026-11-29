@@ -1,4 +1,4 @@
-# Tombola : déclaration des tickets et notification après le tirage (édition 2027)
+# Tombola : déclaration des tickets et notification après le tirage
 
 ## Intention
 
