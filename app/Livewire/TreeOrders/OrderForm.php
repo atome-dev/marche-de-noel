@@ -238,7 +238,7 @@ class OrderForm extends Component
         } catch (HelloAssoUnavailable $exception) {
             report($exception);
             Flux::toast(variant: 'warning', text: __('trees.toasts.helloasso_unavailable'));
-        } catch (TreeOrdersClosed|InvalidArgumentException $exception) {
+        } catch (InvalidArgumentException $exception) {
             Flux::toast(variant: 'danger', text: $exception->getMessage());
         }
     }

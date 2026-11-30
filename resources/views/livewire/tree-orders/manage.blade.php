@@ -34,7 +34,7 @@
             <article wire:key="manage-order-{{ $order->id }}"
                 @class([
                     'grid gap-3 rounded-2xl border border-brand-line bg-white p-4 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] md:items-center',
-                    'opacity-60' => in_array($orderStatus, [TreeOrderStatus::Cancelled, TreeOrderStatus::Expired], true),
+                    'opacity-60' => $orderStatus === TreeOrderStatus::Cancelled,
                 ])>
                 <div class="min-w-0">
                     <p class="flex flex-wrap items-center gap-2">

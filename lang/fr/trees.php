@@ -8,6 +8,7 @@ return [
     'pickup' => 'Retrait le :date, :hours',
     'pickup_place' => ':place',
     'closed' => 'Les commandes de sapins sont closes.',
+    'closed_pay_pending' => 'Vous pouvez encore régler ci-dessous vos commandes en attente de règlement.',
     'empty_catalog' => 'Aucun sapin n’est proposé pour le moment.',
     'unit_price' => ':price l’unité',
 
@@ -16,7 +17,6 @@ return [
         'paid' => 'Payée',
         'picked_up' => 'Retirée',
         'cancelled' => 'Annulée',
-        'expired' => 'Non prise en compte',
     ],
 
     'payment_methods' => [

@@ -3,9 +3,7 @@
 namespace App\TreeOrders\HelloAsso;
 
 use App\Exceptions\HelloAssoUnavailable;
-use App\Exceptions\TreeOrdersClosed;
 use App\Models\TreeOrder;
-use App\TreeOrders\TreeCatalog;
 use App\TreeOrders\TreeOrdering;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
@@ -19,14 +17,12 @@ class HelloAssoCheckout
 {
     public function __construct(
         private HelloAssoClient $client,
-        private TreeCatalog $catalog,
         private TreeOrdering $ordering,
     ) {}
 
     /**
      * URL of the HelloAsso payment page.
      *
-     * @throws TreeOrdersClosed
      * @throws HelloAssoUnavailable
      */
     public function start(TreeOrder $order): string
@@ -35,10 +31,7 @@ class HelloAssoCheckout
             throw new InvalidArgumentException(__('trees.errors.not_payable'));
         }
 
-        if ($this->catalog->isClosed()) {
-            throw new TreeOrdersClosed;
-        }
-
+        // Unpaid orders can still be paid after the order deadline.
         $checkout = $this->client->createCheckout(
             $order,
             returnUrl: route('trees.payment.return', $order),

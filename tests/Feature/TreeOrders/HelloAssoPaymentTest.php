@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\TreePaymentMethod;
-use App\Exceptions\TreeOrdersClosed;
 use App\Mail\TreeOrderPaid;
 use App\Models\TreeOrder;
 use App\Models\User;
@@ -55,7 +54,7 @@ test('starting a payment stores the checkout and returns the HelloAsso page', fu
         ->and($this->order->fresh()->helloasso_checkout_id)->toBe(654);
 });
 
-test('paid, cancelled or late orders cannot be paid online', function (Closure $prepare, string $exception) {
+test('paid or cancelled orders cannot be paid online', function (Closure $prepare, string $exception) {
     fakeCheckout(null);
     $prepare($this->order);
 
@@ -63,8 +62,14 @@ test('paid, cancelled or late orders cannot be paid online', function (Closure $
 })->with([
     'paid' => [fn (TreeOrder $order) => $order->forceFill(['paid_at' => now(), 'payment_method' => TreePaymentMethod::Cheque])->save(), InvalidArgumentException::class],
     'cancelled' => [fn (TreeOrder $order) => $order->forceFill(['cancelled_at' => now()])->save(), InvalidArgumentException::class],
-    'late' => [fn () => test()->travelTo('2026-11-30 10:00:00'), TreeOrdersClosed::class],
 ]);
+
+test('a pending order can still be paid online after the deadline', function () {
+    fakeCheckout(null);
+    $this->travelTo('2026-11-30 10:00:00');
+
+    expect(app(HelloAssoCheckout::class)->start($this->order))->toBeString();
+});
 
 test('the browser return confirms a valid payment', function () {
     fakeCheckout(paidCheckout());

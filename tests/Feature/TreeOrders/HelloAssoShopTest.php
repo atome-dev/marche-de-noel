@@ -82,14 +82,17 @@ test('a family cannot open the shop for the order of another family', function (
     Livewire::test(OrderForm::class)->call('pay', $order->id)->assertForbidden();
 });
 
-test('the shop is not offered after the deadline', function () {
+test('a pending order can still be paid in the shop after the deadline', function () {
     $order = TreeOrder::factory()->for($this->user)->withLine('lutins', 1, 2700)->create();
     $this->travelTo('2026-11-30 10:00:00');
 
     Livewire::test(OrderForm::class)
-        ->assertDontSee(__('trees.mine.pay'))
+        ->assertSee(__('trees.closed'))
+        ->assertSee(__('trees.closed_pay_pending'))
+        ->assertSee(__('trees.mine.pay'))
+        ->assertDontSee(__('trees.mine.cancel'))
         ->call('pay', $order->id)
-        ->assertSet('shopOrderId', null);
+        ->assertSet('shopOrderId', $order->id);
 });
 
 test('the summary mail links to the shop', function () {
@@ -148,11 +151,11 @@ describe('shop displayed in an iframe', function () {
         $this->get(route('trees.shop-payment', $order))->assertRedirect(route('trees.index'));
     });
 
-    test('there is no payment page after the deadline', function () {
+    test('the payment page stays available after the deadline', function () {
         $order = TreeOrder::factory()->for($this->user)->withLine('lutins', 1, 2700)->create();
         $this->travelTo('2026-11-30 10:00:00');
 
-        $this->get(route('trees.shop-payment', $order))->assertRedirect(route('trees.index'));
+        $this->get(route('trees.shop-payment', $order))->assertOk();
     });
 });
 

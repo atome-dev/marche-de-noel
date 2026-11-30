@@ -3,7 +3,8 @@
 namespace App\Enums;
 
 /**
- * Status of a tree order, computed from its dates and the order deadline.
+ * Status of a tree order, computed from its dates. An unpaid order stays
+ * pending after the deadline: it can still be paid.
  */
 enum TreeOrderStatus: string
 {
@@ -11,8 +12,6 @@ enum TreeOrderStatus: string
     case Paid = 'paid';
     case PickedUp = 'picked_up';
     case Cancelled = 'cancelled';
-    // Still unpaid after the deadline: not taken into account.
-    case Expired = 'expired';
 
     public function label(): string
     {
@@ -28,7 +27,7 @@ enum TreeOrderStatus: string
             self::Pending => 'amber',
             self::Paid => 'green',
             self::PickedUp => 'sky',
-            self::Cancelled, self::Expired => 'zinc',
+            self::Cancelled => 'zinc',
         };
     }
 }

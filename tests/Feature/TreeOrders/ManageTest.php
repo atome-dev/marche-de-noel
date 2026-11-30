@@ -72,11 +72,11 @@ test('a cheque is recorded and the family is told', function () {
     expect($order->fresh()->isPaid())->toBeFalse();
 });
 
-test('a late cheque brings an expired order back', function () {
+test('a late cheque is recorded after the deadline', function () {
     $order = TreeOrder::factory()->create();
     $this->travelTo('2026-12-01 10:00:00');
 
-    expect($order->status())->toBe(TreeOrderStatus::Expired);
+    expect($order->status())->toBe(TreeOrderStatus::Pending);
 
     Livewire::test(Manage::class)->call('markCheque', $order->id);
 

@@ -54,7 +54,8 @@
     </div>
 
     @if ($this->isClosed)
-        <flux:callout icon="lock-closed" :heading="__('trees.closed')" />
+        <flux:callout icon="lock-closed" :heading="__('trees.closed')"
+            :text="$this->orders->contains(fn ($order) => $order->status() === \App\Enums\TreeOrderStatus::Pending) ? __('trees.closed_pay_pending') : null" />
     @elseif ($this->sizes === [])
         <flux:callout icon="information-circle" :heading="__('trees.empty_catalog')" />
     @else
@@ -161,8 +162,10 @@
                             <flux:button size="sm" icon="building-storefront" wire:click="payInShop({{ $order->id }})">{{ __('trees.mine.pay_in_shop') }}</flux:button>
                         @endif
                         <flux:button size="sm" icon="arrow-down-tray" :href="route('trees.documents.order-form', $order)">{{ __('trees.mine.order_form') }}</flux:button>
-                        <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="cancel({{ $order->id }})"
-                            wire:confirm="{{ __('trees.mine.cancel_confirm', ['number' => $order->number]) }}">{{ __('trees.mine.cancel') }}</flux:button>
+                        @unless ($this->isClosed)
+                            <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="cancel({{ $order->id }})"
+                                wire:confirm="{{ __('trees.mine.cancel_confirm', ['number' => $order->number]) }}">{{ __('trees.mine.cancel') }}</flux:button>
+                        @endunless
                     </div>
                 @elseif (in_array($status, [TreeOrderStatus::Paid, TreeOrderStatus::PickedUp], true))
                     @if ($status === TreeOrderStatus::Paid)

@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Enums\TreeOrderStatus;
 use App\Enums\TreePaymentMethod;
-use App\TreeOrders\TreeCatalog;
 use Carbon\CarbonImmutable;
 use Database\Factories\TreeOrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -113,7 +112,6 @@ class TreeOrder extends Model
             $this->isCancelled() => TreeOrderStatus::Cancelled,
             $this->isPickedUp() => TreeOrderStatus::PickedUp,
             $this->isPaid() => TreeOrderStatus::Paid,
-            app(TreeCatalog::class)->isClosed() => TreeOrderStatus::Expired,
             default => TreeOrderStatus::Pending,
         };
     }
@@ -123,14 +121,11 @@ class TreeOrder extends Model
      */
     public function scopeWithStatus(Builder $query, TreeOrderStatus $status): void
     {
-        $closed = app(TreeCatalog::class)->isClosed();
-
         match ($status) {
             TreeOrderStatus::Cancelled => $query->whereNotNull('cancelled_at'),
             TreeOrderStatus::PickedUp => $query->whereNull('cancelled_at')->whereNotNull('picked_up_at'),
             TreeOrderStatus::Paid => $query->whereNull('cancelled_at')->whereNull('picked_up_at')->whereNotNull('paid_at'),
-            TreeOrderStatus::Pending => $query->whereNull('cancelled_at')->whereNull('paid_at')->when($closed, fn (Builder $query) => $query->whereRaw('1 = 0')),
-            TreeOrderStatus::Expired => $query->whereNull('cancelled_at')->whereNull('paid_at')->when(! $closed, fn (Builder $query) => $query->whereRaw('1 = 0')),
+            TreeOrderStatus::Pending => $query->whereNull('cancelled_at')->whereNull('paid_at'),
         };
     }
 

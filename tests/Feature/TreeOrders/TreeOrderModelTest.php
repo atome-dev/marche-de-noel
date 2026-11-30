@@ -33,7 +33,7 @@ test('the status follows payment, pickup, cancellation and the deadline', functi
 
     $this->travelTo('2026-12-01 10:00:00');
 
-    expect($pending->status())->toBe(TreeOrderStatus::Expired)
+    expect($pending->status())->toBe(TreeOrderStatus::Pending)
         ->and($paid->status())->toBe(TreeOrderStatus::Paid);
 });
 
@@ -49,15 +49,13 @@ test('orders can be filtered by status', function (TreeOrderStatus $status, int 
     'paid' => [TreeOrderStatus::Paid, 1],
     'picked up' => [TreeOrderStatus::PickedUp, 1],
     'cancelled' => [TreeOrderStatus::Cancelled, 1],
-    'expired' => [TreeOrderStatus::Expired, 0],
 ]);
 
-test('pending orders are expired once the deadline has passed', function () {
+test('unpaid orders stay pending after the deadline, so that they can still be paid', function () {
     TreeOrder::factory()->create();
     $this->travelTo('2026-12-01 10:00:00');
 
-    expect(TreeOrder::query()->withStatus(TreeOrderStatus::Pending)->count())->toBe(0)
-        ->and(TreeOrder::query()->withStatus(TreeOrderStatus::Expired)->count())->toBe(1);
+    expect(TreeOrder::query()->withStatus(TreeOrderStatus::Pending)->count())->toBe(1);
 });
 
 test('orders can be searched by name or number', function () {
