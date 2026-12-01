@@ -184,18 +184,21 @@ class Board extends Component
 
     /**
      * Days offered by the day filter: the market days, and every other day
-     * that has slots (preparations). Past days are left out.
+     * that has slots (preparations). Past days are left out, except for
+     * administrators.
      *
      * @return list<string>
      */
     #[Computed]
     public function days(): array
     {
+        $from = PlanningGrid::firstVisibleDay(Auth::user());
+
         $days = $this->allStands
             ->flatMap(fn (Stand $stand) => $stand->slots->map(fn (Slot $slot) => $slot->date->toDateString()))
             ->merge(config('marche.dates'))
             ->unique()
-            ->filter(fn (string $date): bool => $date >= PlanningGrid::today())
+            ->filter(fn (string $date): bool => $from === null || $date >= $from)
             ->sort();
 
         return array_values($days->all());
@@ -218,7 +221,7 @@ class Board extends Component
             default => null,
         };
 
-        return new PlanningGrid($stands, $this->day ?: null, rowFilter: $rowFilter, from: PlanningGrid::today());
+        return new PlanningGrid($stands, $this->day ?: null, rowFilter: $rowFilter, from: PlanningGrid::firstVisibleDay($user));
     }
 
     #[Computed]

@@ -11,6 +11,9 @@ use App\Planning\PlanningStats;
 use Livewire\Livewire;
 
 beforeEach(function () {
+    // The fixtures are market days: the planning hides the days that are over.
+    $this->travelTo('2026-11-01 10:00');
+
     config([
         'marche.dates' => ['2026-11-28', '2026-11-29'],
         'marche.planning.hour_min' => '09:00',
@@ -491,6 +494,19 @@ describe('past days', function () {
             ->assertOk()
             ->assertDontSee('Buvette')
             ->assertSee('Crêpes');
+    });
+
+    test('administrators still see the past days', function () {
+        $this->travelTo('2026-11-29 10:00');
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(Board::class)
+            ->assertSeeHtml('data-day="2026-11-28"')
+            ->assertSeeHtml('wire:key="tab-2026-11-28"');
+
+        $this->get(route('planning.print'))
+            ->assertOk()
+            ->assertSee('Buvette');
     });
 
     test('an open planning is redrawn when the day changes', function () {

@@ -4,6 +4,7 @@ namespace App\Planning;
 
 use App\Models\Slot;
 use App\Models\Stand;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Collection;
@@ -61,6 +62,15 @@ class PlanningGrid
     public static function today(): string
     {
         return now(config('marche.timezone'))->toDateString();
+    }
+
+    /**
+     * First day of the planning shown to a person (Y-m-d): today, or no limit
+     * for an administrator, who still sees the days that are over.
+     */
+    public static function firstVisibleDay(?User $user): ?string
+    {
+        return $user?->isAdmin() ? null : self::today();
     }
 
     /**
